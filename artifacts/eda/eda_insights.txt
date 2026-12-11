@@ -1,0 +1,11 @@
+EDA INSIGHTS (auto-generated)
+Rows: 19535
+Target balance: {1: 12317, 0: 7218}
+Strongest linear associations with maintenance flag:
+  - Engine rpm: r=-0.2682
+  - Fuel pressure: r=0.1163
+  - lub oil temp: r=-0.0936
+  - Lub oil pressure: r=0.0609
+  - Coolant temp: r=-0.0463
+  - Coolant pressure: r=-0.0241
+Engine rpm shows the largest separation: lower RPM tends to co-occur with maintenance flag (1) in this dataset.

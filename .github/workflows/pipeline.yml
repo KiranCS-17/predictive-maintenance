@@ -1,0 +1,92 @@
+# GitHub Actions — automated end-to-end ML workflow.
+# Repository: https://github.com/KiranCS-17/predictive-maintenance
+
+name: Predictive Maintenance ML Pipeline
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  data-registration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python scripts/validate_data.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-summary
+          path: artifacts/validation_summary.txt
+
+  exploratory-data-analysis:
+    needs: data-registration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python scripts/run_eda.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eda-outputs
+          path: artifacts/eda/
+
+  data-preparation:
+    needs: data-registration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python scripts/prepare_data.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: train-test-splits
+          path: |
+            artifacts/train.csv
+            artifacts/test.csv
+
+  model-training:
+    needs: data-preparation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Download train/test splits produced by data-preparation
+        uses: actions/download-artifact@v4
+        with:
+          name: train-test-splits
+          path: artifacts/
+      - run: ls -l artifacts/train.csv artifacts/test.csv
+      - run: python scripts/train_model.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trained-model
+          path: |
+            models/best_model.joblib
+            artifacts/experiment_log.json
+            artifacts/grid_search_log.csv
+      - name: Commit model artifacts to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add models/best_model.joblib artifacts/experiment_log.json artifacts/grid_search_log.csv 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "ci: update trained model and experiment log"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
