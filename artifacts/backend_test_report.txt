@@ -1,0 +1,8 @@
+[PASS] GET /health returns 200 with the model loaded: {"status":"ok","model_loaded":true}
+[PASS] GET /model-info lists six features and the selected model: adaboost, test F1 0.7697
+[PASS] POST /predict, typical engine at 450 rpm -> 1 (maintenance): {"prediction":1,"label":"Maintenance recommended","probability_maintenance":0.8808,"threshold":0.5}
+[PASS] POST /predict, 1000 rpm and fuel pressure 3.0 -> 0 (normal): {"prediction":0,"label":"Operating normally","probability_maintenance":0.3078,"threshold":0.5}
+[PASS] POST /predict rejects a negative RPM with 422: status 422
+[PASS] POST /predict rejects a missing sensor with 422: status 422
+
+6/6 backend checks passed
