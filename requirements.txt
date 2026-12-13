@@ -1,0 +1,21 @@
+# Exact versions so GitHub Actions, GitHub Codespaces and Streamlit Community Cloud
+# train and load the model with identical libraries.
+
+# ML pipeline (pipeline/)
+pandas==2.3.3
+numpy==2.3.3
+scikit-learn==1.6.1
+xgboost==2.1.4
+joblib==1.4.2
+matplotlib==3.10.8
+seaborn==0.13.2
+
+# Backend (backend/)
+fastapi==0.134.0
+uvicorn==0.41.0
+pydantic==2.12.5
+httpx==0.29.0
+
+# Frontend (frontend/)
+streamlit==1.68.0
+requests==2.33.1

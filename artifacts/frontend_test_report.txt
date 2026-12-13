@@ -1,0 +1,5 @@
+[PASS] App renders without exceptions, six inputs and a submit button: 6 inputs
+[PASS] Slow engine (450 rpm) shows '1 - Maintenance recommended': 1 - Maintenance recommended (probability of maintenance 88%)
+[PASS] 1000 rpm with fuel pressure 3.0 shows '0 - Operating normally': 0 - Operating normally (probability of maintenance 31%)
+
+3/3 frontend checks passed

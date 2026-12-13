@@ -1,0 +1,4 @@
+Engine,Engine rpm,Fuel pressure,API probability,Model probability,API decision
+Typical engine at 450 rpm,450.0,6.19,0.88,0.88,1 - Maintenance recommended
+Typical engine,748.0,6.19,0.82,0.82,1 - Maintenance recommended
+Healthiest map point,1275.0,2.0,0.3,0.3,0 - Operating normally

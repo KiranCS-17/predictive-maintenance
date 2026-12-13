@@ -1,0 +1,144 @@
+# GitHub Actions - automated end-to-end MLOps pipeline.
+# Repository: https://github.com/KiranCS-17/predictive-maintenance
+#
+# data-registration -> exploratory-data-analysis
+#                   -> data-preparation -> model-training -> backend-tests  -> publish-model
+#                                                         -> frontend-tests ->
+
+name: Predictive Maintenance MLOps Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  data-registration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python pipeline/validate_data.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-summary
+          path: artifacts/validation_summary.txt
+
+  exploratory-data-analysis:
+    needs: data-registration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python pipeline/run_eda.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eda-outputs
+          path: artifacts/eda/
+
+  data-preparation:
+    needs: data-registration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python pipeline/prepare_data.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: train-test-splits
+          path: |
+            artifacts/train.csv
+            artifacts/test.csv
+
+  model-training:
+    needs: data-preparation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download train/test splits produced by data-preparation
+        uses: actions/download-artifact@v4
+        with:
+          name: train-test-splits
+          path: artifacts/
+      - run: ls -l artifacts/train.csv artifacts/test.csv
+      - run: python pipeline/train_model.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trained-model
+          path: |
+            models/best_model.joblib
+            artifacts/experiment_log.json
+            artifacts/grid_search_log.csv
+            artifacts/model_eval/
+
+  backend-tests:
+    needs: model-training
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download the newly trained model
+        uses: actions/download-artifact@v4
+        with:
+          name: trained-model
+          path: .
+      - run: python backend/test_api.py
+
+  frontend-tests:
+    needs: model-training
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download the newly trained model
+        uses: actions/download-artifact@v4
+        with:
+          name: trained-model
+          path: .
+      - run: python frontend/test_frontend.py
+
+  publish-model:
+    needs: [backend-tests, frontend-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the tested model
+        uses: actions/download-artifact@v4
+        with:
+          name: trained-model
+          path: .
+      - name: Commit model and logs to main (picked up by Codespaces and Streamlit Cloud)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add models/ artifacts/
+          git diff --staged --quiet || git commit -m "ci: publish tested model and experiment logs"
+          git push

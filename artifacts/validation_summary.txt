@@ -1,0 +1,31 @@
+============================================================
+PREDICTIVE MAINTENANCE - DATA REGISTRATION SUMMARY
+============================================================
+Source file : data/engine_data.csv
+Rows        : 19,535
+Columns     : 7
+
+Column list:
+  - Engine rpm (int64)
+  - Lub oil pressure (float64)
+  - Fuel pressure (float64)
+  - Coolant pressure (float64)
+  - lub oil temp (float64)
+  - Coolant temp (float64)
+  - Engine Condition (int64)
+
+Checks:
+  [PASSED] All 7 expected columns present
+  [PASSED] All six sensor columns are numeric
+  [PASSED] No missing values
+  [PASSED] Target is binary (0/1)
+  [PASSED] No negative sensor readings
+  [INFO] Duplicate rows: 0
+
+Target distribution (0 = normal, 1 = maintenance):
+  0: 7,218
+  1: 12,317
+Maintenance-positive rate: 63.05%
+============================================================
+VALIDATION: PASSED
+============================================================

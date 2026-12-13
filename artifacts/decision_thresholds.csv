@@ -1,0 +1,7 @@
+Sensor,Questions asked,Lowest cut-off,Highest cut-off,Importance,Training median,Training 1st-99th percentile
+Engine rpm,153,494.5,1440.5,0.8,748.0,382.00 - 1565.00
+Fuel pressure,107,4.35,6.42,0.13,6.19,1.40 - 16.16
+lub oil temp,63,75.48,77.15,0.05,76.82,73.41 - 87.35
+Lub oil pressure,14,2.27,5.04,0.01,3.16,0.86 - 5.61
+Coolant pressure,12,2.96,3.66,0.01,2.17,0.72 - 5.95
+Coolant temp,1,69.53,69.53,0.0,78.34,65.74 - 91.78

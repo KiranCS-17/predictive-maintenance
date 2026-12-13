@@ -1,0 +1,9 @@
+Reference,Sensor,P(maintenance) at reference,Lowest P,Highest P,Decisions seen,Flips near
+Typical engine,Lub oil pressure,0.82,0.77,0.85,1,-
+Typical engine,Coolant pressure,0.82,0.77,0.82,1,-
+Typical engine,lub oil temp,0.82,0.8,0.86,1,-
+Typical engine,Coolant temp,0.82,0.82,0.82,1,-
+Healthiest map point,Lub oil pressure,0.3,0.2,0.35,0,-
+Healthiest map point,Coolant pressure,0.3,0.24,0.3,0,-
+Healthiest map point,lub oil temp,0.3,0.23,0.5,0/1,"75.51 (1 below, 0 above)"
+Healthiest map point,Coolant temp,0.3,0.3,0.31,0,-
